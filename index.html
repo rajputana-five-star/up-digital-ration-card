@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ऑटोमैटिक QR डिजिटल राशन कार्ड</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* मुख्य कार्ड कंटेनर */
+        .ration-card {
+            width: 950px;
+            background-color: #ffffff;
+            border: 3px double #0d6efd;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        .card-header {
+            text-align: center;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-header h2 {
+            margin: 5px 0;
+            color: #1e3a8a;
+            font-size: 26px;
+        }
+
+        .card-header h4 {
+            margin: 5px 0;
+            color: #4b5563;
+            font-weight: normal;
+            font-size: 16px;
+        }
+
+        /* 2-कॉलम मेन लेआउट */
+        .main-content {
+            display: grid;
+            grid-template-columns: 52% 48%;
+            gap: 20px;
+        }
+
+        .left-section {
+            border-right: 1px dashed #cbd5e1;
+            padding-right: 20px;
+        }
+
+        .right-section {
+            padding-left: 5px;
+        }
+
+        /* इनपुट फ़ील्ड्स स्टाइल */
+        input[type="text"], input[type="number"], select {
+            border: 1px dashed #cbd5e1;
+            padding: 4px 6px;
+            font-size: 14px;
+            border-radius: 4px;
+            background-color: #fff;
+            width: 60%;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border: 1px solid #0d6efd;
+            outline: none;
+            background-color: #f8fafc;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .info-row strong {
+            color: #0f172a;
+            width: 160px;
+            flex-shrink: 0;
+        }
+
+        .info-row .colon {
+            width: 15px;
+            font-weight: bold;
+        }
+
+        .info-row input {
+            flex-grow: 1;
+        }
+
+        /* सदस्यों की टेबल */
+        .table-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 5px;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .members-table th {
+            background-color: #0d6efd;
+            color: white;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .members-table td {
+            padding: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .members-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .members-table input {
+            width: 95%;
+            border: none;
+            text-align: center;
+            background: transparent;
+        }
+
+        /* कंट्रोल बटन्स */
+        .btn-container {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            padding: 3px 6px;
+            font-size: 11px;
+        }
+
+        /* फूटर और डिजिटल सिग्नेचर क्षेत्र */
+        .card-footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 15px;
+        }
+
+        .signature-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* असली QR कोड इमेज होल्डर */
+        .qr-container {
+            width: 70px;
+            height: 70px;
+            border: 1px solid #16a34a;
+            padding: 2px;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-container img {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* डिजिटल सिग्नेचर बॉक्स */
+        .digital-signature-box {
+            border: 2px dashed #16a34a;
+            background-color: #f0fdf4;
+            padding: 8px 12px;
+            border-radius: 6px;
+            text-align: left;
+            width: 220px;
+            font-family: 'Courier New', Courier, monospace;
+            color: #14532d;
+            box-shadow: 0 2px 5px rgba(22, 163, 74, 0.1);
+        }
+
+        .ds-title {
+            font-weight: bold;
+            font-size: 12px;
+            color: #16a34a;
+            margin-bottom: 3px;
+        }
+
+        /* प्रिंट मीडिया सेटिंग */
+        @media print {
+            .btn-container, .btn-danger { display: none !important; }
+            input, select { border: none !important; background: transparent !important; color: #000 !important; }
+            body { padding: 0; background: none; }
+            .ration-card { box-shadow: none; border: 2px solid #0d6efd; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ration-card">
+        
+        <div class="card-header">
+            <h2>खाद्य तथा रसद विभाग</h2>
+            <h4>उत्तर प्रदेश शासन (जनपद: <input type="text" id="district" value="Shahjahanpur" oninput="generateQRCode()" style="width:110px; font-weight:bold;">)</h4>
+        </div>
+
+        <div class="main-content">
+            
+            <div class="left-section">
+                
+                <div class="info-row">
+                    <strong>राशन कार्ड क्रमांक</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="cardNo" value="828829876567" oninput="generateQRCode()" style="font-weight: bold;">
+                </div>
+
+                <div class="info-row">
+                    <strong>ग्राम / वार्ड</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="village" value="हथौड़ा विकास खंड : भावलखेड़ा तहसील : सदर बुजुर्ग" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>मुखिया का नाम</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="headName" value="कान्ती देवी" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>पिता / पति का नाम</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="fatherName" value="कामता प्रसाद" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>श्रेणी / जाति</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="category" value="पिछड़े वर्ग" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>निवास का पता</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="address" value="जानकी नगर शाहजहांपुर" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>आधार / इनरोलमेंट नं०</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="aadhaarNo" value="823605758996" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>गैस ग्राहक कनेक्शन सं०</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="gasNo" value="---" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>गैस एजेंसी का नाम</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="gasAgency" value="---" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>उचित दर दुकान</strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="shopName" value="---" oninput="generateQRCode()">
+                </div>
+
+                <div class="info-row">
+                    <strong>कुल यूनिट </strong>
+                    <span class="colon">:</span>
+                    <input type="text" id="unitCountText" value="3 (Three)" readonly>
+                </div>
+
+            </div>
+
+            <div class="right-section">
+                <div class="table-title">परिवार के सदस्यों का विवरण</div>
+                
+                <table class="members-table" id="membersTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 8%;">क्र.</th>
+                            <th style="width: 25%;">सदस्य का नाम</th>
+                            <th style="width: 22%;">जन्मतिथि</th>
+                            <th style="width: 20%;">मुखिया से सम्बन्ध</th>
+                            <th style="width: 15%;">आधार संख्या</th>
+                            <th class="btn-container" style="width: 10%; background: none; margin:0; padding:0; display:table-cell;">हटाएं</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td><input type="text" value="कान्ती" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="01/01/1980" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="स्वयं" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="9876" oninput="generateQRCode()"></td>
+                            <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td><input type="text" value="कामता प्रसाद" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="01/01/1975" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="पति" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="9080" oninput="generateQRCode()"></td>
+                            <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td><input type="text" value="तुषार" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="19/11/2001" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="बेटा" oninput="generateQRCode()"></td>
+                            <td><input type="text" value="7086" oninput="generateQRCode()"></td>
+                            <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="btn-container">
+                    <button class="btn" onclick="addRow()">+ सदस्य जोड़ें</button>
+                    <button class="btn" style="background-color: #0d6efd;" onclick="printCard()">🖨️ कार्ड प्रिंट करें</button>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-footer">
+            <div>
+                <p>* यह राष्ट्रीय खाद्य सुरक्षा अधिनियम - २०१३ के अंतर्गत जारी कंप्यूटर जनित राशन कार्ड है।</p>
+                <p><strong>प्रिंट तिथि:</strong> <input type="text" id="printDate" style="width: 110px; border: none; font-weight: bold;"></p>
+            </div>
+            
+            <div class="signature-section">
+                <div class="qr-container">
+                    <img id="qrCodeImg" src="" alt="QR Code">
+                </div>
+
+                <div class="digital-signature-box">
+                    <div class="ds-title">✔ DIGITALLY SIGNED</div>
+                    <div class="ds-details">
+                        By: DS DOUP GOVT OF UP<br>
+                        Date: <span id="dsDate">2026.05.23</span><br>
+                        Status: Secure & Verified
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function setTodayDate() {
+            var today = new Date();
+            var dd = String(today.getDate()).padStart(2, '0');
+            var mm = String(today.getMonth() + 1).padStart(2, '0');
+            var yyyy = today.getFullYear();
+
+            document.getElementById('printDate').value = dd + '/' + mm + '/' + yyyy;
+            document.getElementById('dsDate').innerText = yyyy + '.' + mm + '.' + dd;
+        }
+
+        // ================= लाइव QR कोड जनरेटर फंक्शन =================
+        function generateQRCode() {
+            // सभी महत्वपूर्ण डेटा फ़ील्ड्स को एक साथ इकट्ठा करना
+            var cardNo = document.getElementById("cardNo").value;
+            var district = document.getElementById("district").value;
+            var headName = document.getElementById("headName").value;
+            var fatherName = document.getElementById("fatherName").value;
+            var village = document.getElementById("village").value;
+            var aadhaarNo = document.getElementById("aadhaarNo").value;
+            
+            // सदस्यों के नाम टेबल से निकालना
+            var membersText = "";
+            var tableRows = document.getElementById("membersTable").getElementsByTagName('tbody')[0].rows;
+            for(var i=0; i<tableRows.length; i++) {
+                var mName = tableRows[i].cells[1].getElementsByTagName('input')[0].value;
+                if(mName) membersText += `\n-${i+1}.${mName}`;
+            }
+
+            // QR कोड के अंदर छुपा हुआ फाइनल डेटा फॉर्मेट
+            var finalQRData = `UP RATION CARD\nNo: ${cardNo}\nDist: ${district}\nHead: ${headName}\nFather/Husband: ${fatherName}\nVill: ${village}\nAadhaar: ${aadhaarNo}\nMembers: ${membersText}\nStatus: Verified By Govt.`;
+
+            // गूगल QR API यूआरएल मे डेटा डालना
+            var encodedData = encodeURIComponent(finalQRData);
+            var qrUrl = `https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=${encodedData}&choe=UTF-8`;
+            
+            // इमेज सोर्स को लाइव अपडेट करना
+            document.getElementById("qrCodeImg").src = qrUrl;
+        }
+
+        window.onload = function() {
+            setTodayDate();
+            updateUnitCount();
+        };
+
+        function updateUnitCount() {
+            var rowCount = document.getElementById("membersTable").getElementsByTagName('tbody')[0].rows.length;
+            var words = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+            var word = words[rowCount] || "";
+            document.getElementById("unitCountText").value = rowCount + " (" + word + ")";
+            generateQRCode(); // यूनिट बदलते ही QR कोड भी अपडेट करें
+        }
+
+        function addRow() {
+            var table = document.getElementById("membersTable").getElementsByTagName('tbody')[0];
+            var rowCount = table.rows.length;
+            var row = table.insertRow(rowCount);
+
+            row.innerHTML = `
+                <td>${rowCount + 1}</td>
+                <td><input type="text" placeholder="नाम" oninput="generateQRCode()"></td>
+                <td><input type="text" placeholder="DD/MM/YYYY" oninput="generateQRCode()"></td>
+                <td><input type="text" placeholder="सम्बन्ध" oninput="generateQRCode()"></td>
+                <td><input type="text" placeholder="आधार" oninput="generateQRCode()"></td>
+                <td><button class="btn btn-danger" onclick="deleteRow(this)">X</button></td>
+            `;
+            updateUnitCount();
+        }
+
+        function deleteRow(button) {
+            var row = button.parentNode.parentNode;
+            var table = row.parentNode;
+            table.removeChild(row);
+            
+            for (var i = 0; i < table.rows.length; i++) {
+                table.rows[i].cells[0].innerHTML = i + 1;
+            }
+            updateUnitCount();
+        }
+
+        function printCard() {
+            setTodayDate();
+            generateQRCode();
+            window.print();
+        }
+    </script>
+
+</body>
+</html>
